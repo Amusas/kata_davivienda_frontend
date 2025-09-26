@@ -1,0 +1,31 @@
+<!-- src/app/toast.component.html -->
+<div class="fixed bottom-4 right-4 z-50 flex flex-col gap-3 items-end">
+  <ng-container *ngFor="let t of toasts; trackBy: trackById">
+    <div
+      class="max-w-sm w-full px-4 py-3 rounded-lg shadow-lg flex items-start gap-3 border"
+      [ngClass]="{
+        'bg-green-50 border-green-200': t.type === 'success',
+        'bg-red-50 border-red-200': t.type === 'error',
+        'bg-blue-50 border-blue-200': t.type === 'info'
+      }"
+      role="status"
+      aria-live="polite"
+    >
+      <div class="flex-shrink-0 mt-0.5">
+        <span *ngIf="t.type === 'success'">✅</span>
+        <span *ngIf="t.type === 'error'">⛔</span>
+        <span *ngIf="t.type === 'info'">ℹ️</span>
+      </div>
+      <div class="flex-1 text-sm text-gray-800">
+        {{ t.message }}
+      </div>
+      <button
+        (click)="dismiss(t.id)"
+        class="text-gray-500 hover:text-gray-700 ml-2"
+        aria-label="Cerrar"
+      >
+        ✕
+      </button>
+    </div>
+  </ng-container>
+</div>

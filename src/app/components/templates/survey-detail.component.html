@@ -1,0 +1,200 @@
+<div class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-8 px-4">
+  <div class="max-w-4xl mx-auto">
+
+    <!-- Alertas de éxito/error -->
+    <div *ngIf="successMessage" class="mb-6 p-4 bg-green-50 border border-green-200 rounded-2xl animate-fade-in">
+      <div class="flex items-center">
+        <i class="fas fa-check-circle text-green-500 text-xl mr-3"></i>
+        <div>
+          <h4 class="font-semibold text-green-800">¡Éxito!</h4>
+          <p class="text-green-600">{{ successMessage }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="errorMessage" class="mb-6 p-4 bg-red-50 border border-red-200 rounded-2xl animate-shake">
+      <div class="flex items-center">
+        <i class="fas fa-exclamation-triangle text-red-500 text-xl mr-3"></i>
+        <div>
+          <h4 class="font-semibold text-red-800">Error</h4>
+          <p class="text-red-600">{{ errorMessage }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="text-center py-20">
+      <div class="w-16 h-16 bg-blue-500 rounded-full mb-4 animate-bounce mx-auto"></div>
+      <p class="text-blue-600 font-medium">Cargando encuesta...</p>
+      <p class="text-gray-500 text-sm mt-2">Preparando la experiencia interactiva</p>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="error && !loading" class="text-center py-20">
+      <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+        <i class="fas fa-exclamation-triangle text-red-500 text-2xl"></i>
+      </div>
+      <h3 class="text-2xl font-bold text-gray-700 mb-2">Error al cargar</h3>
+      <p class="text-gray-600 mb-6">{{ error }}</p>
+      <button (click)="goBack()"
+        class="px-6 py-3 bg-blue-500 text-white rounded-xl hover:bg-blue-600 transition-colors">
+        Volver al listado
+      </button>
+    </div>
+
+    <!-- Content -->
+    <div *ngIf="!loading && survey && form" class="space-y-6">
+
+      <!-- Header with Actions -->
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+        <button (click)="goBack()"
+          class="inline-flex items-center text-blue-600 hover:text-blue-800 transition-colors px-4 py-2 rounded-xl hover:bg-blue-50">
+          <i class="fas fa-arrow-left mr-2"></i> Volver al listado
+        </button>
+
+        <div class="flex flex-wrap gap-3">
+          <!-- Botón editar encuesta -->
+          <button type="button" (click)="editSurvey()"
+            class="px-6 py-3 bg-gradient-to-r from-yellow-500 to-orange-500 text-white rounded-xl hover:from-yellow-600 hover:to-orange-600 transition-all transform hover:scale-105 shadow-lg flex items-center">
+            <i class="fas fa-edit mr-2"></i> Editar encuesta
+          </button>
+
+          <!-- Botón ver resultados -->
+          <button type="button" (click)="viewResults()"
+            class="px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-xl hover:from-green-600 hover:to-emerald-600 transition-all transform hover:scale-105 shadow-lg flex items-center">
+            <i class="fas fa-chart-bar mr-2"></i> Ver resultados
+          </button>
+        </div>
+      </div>
+
+      <!-- Survey Info Card -->
+      <div
+        class="bg-white rounded-2xl shadow-lg p-8 border border-gray-100 transform transition-all duration-300 hover:shadow-xl">
+        <div class="flex items-start justify-between mb-4">
+          <div class="flex-1">
+            <h2 class="text-3xl font-bold text-gray-800 mb-3">{{ survey.title }}</h2>
+            <p class="text-gray-600 text-lg mb-4">{{ survey.description || 'Sin descripción' }}</p>
+
+            <div class="flex flex-wrap gap-4 text-sm text-gray-500">
+              <span class="flex items-center">
+                <i class="fas fa-calendar mr-2 text-blue-500"></i>
+                Creado: {{ survey.created_at | date:'medium' }}
+              </span>
+              <span class="flex items-center">
+                <i class="fas fa-question-circle mr-2 text-green-500"></i>
+                Preguntas: {{ survey.questions?.length || 0 }}
+              </span>
+            </div>
+          </div>
+
+          <div class="px-4 py-2 rounded-full text-white font-semibold text-sm"
+            [ngClass]="survey.published ? 'bg-green-500 animate-pulse-glow' : 'bg-gray-400'">
+            {{ survey.published ? '🌍 Publicada' : '📝 Borrador' }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Questions Form -->
+      <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-6">
+
+        <!-- Questions List -->
+        <div class="space-y-4">
+          <div *ngFor="let q of survey.questions; let i = index" [formGroup]="answersFormArray.at(i)"
+            class="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 transform transition-all duration-300 hover:shadow-xl">
+
+            <!-- Question Header -->
+            <div class="flex items-start justify-between mb-4">
+              <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center">
+                  <span class="text-blue-600 font-bold">{{ i + 1 }}</span>
+                </div>
+                <div>
+                  <h3 class="text-xl font-semibold text-gray-800 mb-1">{{ q.text }}</h3>
+                  <span class="text-xs font-medium px-2 py-1 rounded-full" [ngClass]="getQuestionTypeClass(q.type)">
+                    {{ getQuestionTypeLabel(q.type) }}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Answer Inputs -->
+            <div class="space-y-4">
+
+              <!-- Pregunta abierta -->
+              <div *ngIf="q.type === 'OPEN'" class="space-y-2">
+                <label class="block text-sm font-medium text-gray-700">Tu respuesta:</label>
+                <textarea formControlName="textAnswer"
+                  class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 resize-none"
+                  placeholder="Escribe tu respuesta aquí..." rows="4"></textarea>
+                <div
+                  *ngIf="answersFormArray.at(i).get('textAnswer')?.invalid && answersFormArray.at(i).get('textAnswer')?.touched"
+                  class="text-red-500 text-sm">
+                  Esta respuesta es requerida
+                </div>
+              </div>
+
+              <!-- Pregunta de opción única -->
+              <div *ngIf="q.type === 'SINGLE_CHOICE'" class="space-y-3">
+                <label class="block text-sm font-medium text-gray-700">Selecciona una opción:</label>
+                <div class="space-y-2">
+                  <div *ngFor="let opt of q.options"
+                    class="flex items-center p-3 rounded-lg border border-gray-200 hover:border-blue-300 transition-colors cursor-pointer"
+                    [class.bg-blue-50]="answersFormArray.at(i).get('selectedOptionId')?.value === opt.id">
+                    <label class="flex items-center gap-3 cursor-pointer w-full">
+                      <input type="radio" [value]="opt.id" formControlName="selectedOptionId"
+                        (change)="onRadioChange(i, opt.id, opt.text)"
+                        class="w-4 h-4 text-blue-600 focus:ring-blue-500" />
+
+                      <span class="text-gray-700">{{ opt.text }}</span>
+                    </label>
+                  </div>
+                </div>
+                <div
+                  *ngIf="answersFormArray.at(i).get('selectedOptionId')?.invalid && answersFormArray.at(i).get('selectedOptionId')?.touched"
+                  class="text-red-500 text-sm">
+                  Debes seleccionar una opción
+                </div>
+              </div>
+
+              <!-- Pregunta de opción múltiple -->
+              <div *ngIf="q.type === 'MULTIPLE_CHOICE'" class="space-y-3">
+                <label class="block text-sm font-medium text-gray-700">Selecciona una o más opciones:</label>
+                <div class="space-y-2">
+                  <div *ngFor="let opt of q.options"
+                    class="flex items-center p-3 rounded-lg border border-gray-200 hover:border-green-300 transition-colors cursor-pointer"
+                    [class.bg-green-50]="answersFormArray.at(i).get('selectedOptionIds')?.value.includes(opt.id)">
+                    <label class="flex items-center gap-3 cursor-pointer w-full">
+                      <input type="checkbox" [value]="opt.id" (change)="onCheckboxChange($event, i, opt.text)"
+                        [checked]="answersFormArray.at(i).get('selectedOptionIds')?.value.includes(opt.id)"
+                        class="w-4 h-4 text-green-600 focus:ring-green-500 rounded" />
+                      <span class="text-gray-700">{{ opt.text }}</span>
+
+                    </label>
+                  </div>
+                </div>
+                <div
+                  *ngIf="answersFormArray.at(i).get('selectedOptionIds')?.invalid && answersFormArray.at(i).get('selectedOptionIds')?.touched"
+                  class="text-red-500 text-sm">
+                  Debes seleccionar al menos una opción
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="flex justify-center pt-6">
+          <button type="submit" [disabled]="form.invalid || isSubmitting"
+            class="px-8 py-4 bg-gradient-to-r from-blue-500 to-purple-500 text-white rounded-xl hover:from-blue-600 hover:to-purple-600 transition-all transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none shadow-lg flex items-center text-lg font-semibold min-w-[200px] justify-center">
+            <span *ngIf="!isSubmitting" class="flex items-center">
+              <i class="fas fa-paper-plane mr-2"></i> Enviar respuestas
+            </span>
+            <span *ngIf="isSubmitting" class="flex items-center">
+              <i class="fas fa-spinner fa-spin mr-2"></i> Enviando...
+            </span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
